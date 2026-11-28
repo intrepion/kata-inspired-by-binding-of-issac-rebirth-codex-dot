@@ -1,0 +1,14 @@
+{
+  "name": "kata-inspired-by-binding-of-issac-rebirth-codex-dot",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test core.test.js guide.test.js runtime.test.js",
+    "check:arcade": "node scripts/verify-arcade.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
