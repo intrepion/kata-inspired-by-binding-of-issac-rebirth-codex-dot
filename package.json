@@ -6,7 +6,8 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.json",
     "test": "node --test core.test.js guide.test.js runtime.test.js",
-    "check:arcade": "node scripts/verify-arcade.mjs"
+    "check:arcade": "node scripts/verify-arcade.mjs",
+    "coverage": "node tools/coverage/run.cjs"
   },
   "devDependencies": {
     "typescript": "5.9.3"
