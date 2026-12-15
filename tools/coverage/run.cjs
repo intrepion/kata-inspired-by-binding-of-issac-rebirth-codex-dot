@@ -14,6 +14,7 @@ const names = ['core', 'game'];
 const tests = [
   'core.test.js', 'guide.test.js', 'runtime.test.js',
   'tests/coverage/hud.node.cjs', 'tests/coverage/persistence.node.cjs',
+  'tests/coverage/scenarios.node.cjs',
 ];
 const zero = {};
 const runtime = new Map(names.map(name => {
@@ -83,6 +84,7 @@ if (out) {
       map.merge(counters);
     }
     assert.equal(observed.size, names.length, 'Missing authored runtime observations.');
+    if (process.argv[2]) fs.writeFileSync(path.resolve(process.argv[2]), JSON.stringify(map.toJSON()));
     for (const kind of ['lines', 'branches']) {
       const { covered, total } = map.getCoverageSummary()[kind];
       console.log(`First-party app ${kind}: ${covered}/${total} (${(100 * covered / total).toFixed(2)}%)`);

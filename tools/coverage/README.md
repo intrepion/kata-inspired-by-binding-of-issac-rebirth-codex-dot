@@ -2,7 +2,8 @@
 Use Node 24. Install the tools with
 `npm ci --prefix tools/coverage --ignore-scripts --no-audit --no-fund`, then
 run `npm run coverage`. The runner checks that pinned TypeScript produces the
-exact shipped JavaScript before running all 50 original and three app tests.
+exact shipped JavaScript before running the rules and app tests. To save the
+full Istanbul report, run `npm run coverage -- /absolute/path/to/report.json`.
 It measures executable lines and branch alternatives across authored
 `core.ts` and `game.ts`, once each. Tests, declarations, build tooling and
 static assets are excluded. It checks identical coverage maps before merging
