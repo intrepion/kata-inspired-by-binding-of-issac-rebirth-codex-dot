@@ -33,6 +33,14 @@ test('keyboard pause and guide preserve focus and freeze updates; loaded room ex
  el('#seed-input').value='HUD-REGRESSION';
  el('#start').click();assert.equal(focus,'#game');
  assert.ok(step(16).includes('SEED HUD-REGRESSION'));
+ assert.equal(run('game.player.bombs'),1);
+ key('e');
+ assert.equal(run('game.player.bombs'),0);
+ assert.equal(run('game.bombs.length'),1);
+ key('e');
+ assert.equal(run('game.bombs.length'),1);
+ assert.ok(step(24).some(text=>text.includes('● 0')));
+
  assert.equal(key(' ',new Button()),false,'allow button keyboard activation');
  assert.equal(key('Enter',new Input()),false,'allow input keyboard activation');
  key('p');assert.equal(focus,'#pause-resume');

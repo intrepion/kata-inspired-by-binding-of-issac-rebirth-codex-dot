@@ -129,3 +129,55 @@ test('champion health rounds up and decoration cannot stack',()=>{
  }
  const e={hp:9,max:9};assert.equal(rules.makeChampion(e,'unknown'),e);assert.equal(e.hp,9);
 });
+
+test('an enclosed route does not overwrite any connected special rooms when attaching a bonus',()=>{
+ const center={type:'start',x:0,y:0,doors:{}};
+ const room=(type,x,y)=>({type,x,y,doors:{}});
+ const above=room('treasure',0,-1), below=room('shop',0,1), left=room('challenge',-1,0), right=room('secret',1,0);
+ Object.assign(center.doors,{up:above,down:below,left,right});
+ const rooms=[center,above,below,left,right];let allocations=0;
+ assert.throws(()=>rules.attachOptional(rooms,(...args)=>{allocations++; return room(...args);},'deal'),/could not place optional room/i);
+ assert.equal(allocations,0);
+ assert.deepEqual(rooms,[center,above,below,left,right]);
+ assert.deepEqual(center.doors,{up:above,down:below,left,right});
+});
+
+test('rejects a disconnected floor before choosing rewards',()=>{
+ const start={type:'start',x:0,y:0,doors:{}}, disconnected={type:'normal',x:1,y:0,doors:{}};
+ const rooms=[start,disconnected];
+ assert.throws(()=>rules.specialRooms(rooms,()=>{throw Error('unexpected room allocation');}),/floor graph is disconnected/i);
+ assert.deepEqual(rooms,[start,disconnected]);
+});
+
+test('default loot uses the matching chest pool, and unpriced pickup costs nothing',()=>{
+ const expectedRed=[['soul','soul'],['bomb','key'],['coin','coin','coin'],['ambush']];
+ const expectedNormal=[['coin','coin'],['bomb'],['key'],['heart']];
+ const expectedGolden=[['coin','coin','coin'],['bomb','key','soul'],['upgrade'],['soul','soul']];
+ const red=rules.redChest();
+ assert.ok(expectedRed.some(outcome=>outcome.join(',')===red.join(',')));
+ // Check each pool without making the draw outcome itself part of the test.
+ for(const [gold,pool] of [[false,expectedNormal],[true,expectedGolden]]){
+  const actual=rules.chestContents(gold);
+  assert.ok(pool.some(outcome=>outcome.join(',')===actual.join(',')));
+ }
+ const p=player();
+ assert.equal(rules.buy({type:'heart'},p),true);
+ assert.equal(p.coins,5);
+ p.shields=[];
+ assert.equal(rules.payHeartContainers(p,10),false);
+ assert.equal(p.maxHp,6);
+ assert.equal(p.hp,4);
+});
+
+test('game-default randomness still respects room count, connectivity, and safe entry',()=>{
+ const make=(type,x,y)=>({type,x,y,doors:{},locked:false});
+ const floor=rules.floorRooms(make);
+ assert.ok(floor.rooms.length>=12);
+ assert.equal(new Set(floor.rooms.map(({x,y})=>x+','+y)).size,floor.rooms.length);
+ const reached=new Set([floor.rooms[0]]),queue=[floor.rooms[0]];
+ for(const r of queue)for(const next of Object.values(r.doors))if(!reached.has(next)){reached.add(next);queue.push(next);}
+ assert.ok(reached.has(floor.boss));
+ const entry={x:125,y:320},layout=rules.roomGeometry(4,entry);
+ assert.equal(layout.enemies.length,4);
+ assert.ok(layout.enemies.every(e=>Math.hypot(e.x-entry.x,e.y-entry.y)>=55));
+});
